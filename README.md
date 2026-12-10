@@ -203,3 +203,8 @@ contributors!**
 **Underneath:** [Homebrew](https://github.com/Homebrew/brew) or Debian/Ubuntu packages, [SDL](https://github.com/libsdl-org/SDL),
 [Boost](https://github.com/boostorg/boost), [CMake](https://github.com/Kitware/CMake) and
 [Ninja](https://github.com/ninja-build/ninja).
+
+## Licence
+
+The kit's own files (scripts, samples, Makefile, tools): MIT, see [LICENSE](LICENSE). Each part it
+builds keeps its own licence. fujinet-lib is GPL-3.0: keep that in mind when you give away a program linked with it.
