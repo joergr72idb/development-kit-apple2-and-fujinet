@@ -182,6 +182,8 @@ tune and the temperature in Celle, fetched live over the network - each made wit
   and CPC (8765) kits or the game server (6502, 8080).
 - FujiNet's own `autorun.po` boots without ProDOS: its boot block loads `CONFIG.SYSTEM` by name, so it
   can't be reused for other programs.
+- Real hardware: [docs/base64a.md](docs/base64a.md) is a parts list and bring-up plan for a FujiNet
+  on a Base 64A, an Apple II Plus clone (SmartPort via softSP + a Disk II controller). Not tested yet.
 
 ## The other kits
 
