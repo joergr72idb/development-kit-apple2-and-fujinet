@@ -41,8 +41,12 @@ library, not in this repo.
 
 - The FujiNet guide names "an A2Pico running softSP" without a variant. The A2Pico README lists
   softSP as needing no SD card, WiFi or Ethernet, which are the parts the Lite leaves out.
-  **Open:** no document says outright that softSP runs on the Lite. Before buying, check that
-  there is a softSP firmware file (.uf2) for the A2Pico2Lite, or ask the author.
+  **Checked 2026-12-13:** the softSP release `softSP_2026-10-24.uf2` is one file for all cards.
+  It holds an RP2040 image (original A2Pico) and an RP2350 image (UF2 family IDs e48bff56 and
+  e48bff59). The A2Pico library has supported the Lite since 2026-03-26. Since 2026-10-23, the day
+  before that release, it builds a single binary for all A2Pico2 variants: at start-up it tells the
+  Lite from the chip package (QFN-60 = Pico 2 module). So this file should run on the
+  A2Pico2Lite. Not yet tried on a real card.
 - **Flash it outside the Apple.** For the Lite, the A2Pico README says the card must not be in
   a slot while flashing (hold BOOTSEL, connect USB, copy the .uf2 to the RP2350 drive).
 - **Slot 7** is recommended by the softSP author: the firmware then makes a II Plus boot from
