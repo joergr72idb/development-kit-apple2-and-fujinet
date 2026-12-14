@@ -1,6 +1,6 @@
 # Plan: FujiNet on a Base 64A (Apple II Plus clone)
 
-Status: plan only, nothing bought or tested yet (2026-12-12).
+Status: plan (2026-12-12). The Base 64A runs, still without cards: step 1 done (2026-12-15).
 
 The Base 64A is a Taiwanese Apple II Plus clone (6502, 48K + 16K "extra RAM", slots 1-7,
 modified II Plus ROM with a tiny assembler). For the FujiNet it counts as an Apple II Plus: it
@@ -85,7 +85,9 @@ Links: https://github.com/oliverschmidt/softsp and https://github.com/oliverschm
 
 ## Bring-up order
 
-1. Base alone: power on, self-test (manual appendix C), check the video output.
+1. **Done 2026-12-15.** Base alone: power on, self-test (manual appendix C), check the video output.
+   `TEST` at the `]` prompt, then a key per step: ROM 01-06, sound, pattern, colour and RAM bits 0-7
+   all OK (BASE 64A User's Manual, appendix C, PDF p. 169).
 2. Set jumper E1, check the extra RAM with the monitor example in manual section 6-2-3.
 3. Disk II controller in slot 6 with a real drive or a known disk, if one is available.
 4. Flash the A2Pico2Lite outside the Apple, put it in slot 7.
