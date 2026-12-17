@@ -23,7 +23,13 @@ tools/setup-linux.sh                 # Linux (Debian/Ubuntu): checks the apt pac
 make                                 # the demo sample: build/demo.po (ProDOS boot disk)
 make run DISK=path/to/disk.po        # put the disk on the emulated FujiNet's SD card, start the emulator
 make shot DISK=disk.po KEYS='wait 400; type Hello; key RETURN'   # headless run, see below
+make shot PROGRAM=/path/to/disk.po   # PROGRAM= = DISK=, the name all kits share
 ```
+
+`PROGRAM=file` names the program for `run`, `shot` and `mcp` the same way in every kit (Atari, C64,
+CPC and Apple II kits), for scripts and tools that drive several kits; here it is the same as `DISK=`
+(if both are given, `DISK=` wins). Use an absolute path when the disk is not in the kit folder
+(`make -C` changes into the kit first).
 
 Linux needs these packages first (`setup-linux.sh` lists the missing ones and stops):
 `sudo apt install build-essential git cmake ninja-build python3 libsdl3-dev libboost-dev zlib1g-dev libgtk-4-dev libadwaita-1-dev libssl-dev unzip curl`
