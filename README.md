@@ -1,5 +1,10 @@
 # Development Kit for the Apple II and FujiNet
 
+> **Made with AI:** most of this project was built together with Claude, Anthropic's AI assistant:
+> much of the code, the documentation and the texts. The idea, the testing and the decisions about
+> what goes in are mine. If you'd rather not spend your time on AI-assisted work, that's completely
+> fine - thanks for stopping by!
+
 A self-contained toolchain for macOS and Linux for Apple II programs that use the FujiNet, tested in an emulator
 with FujiNet built in. Everything is built into `opt/` inside this folder.
 
