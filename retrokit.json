@@ -30,6 +30,13 @@
                  "kit_does": "copies the disk to the emulated FujiNet's SD card and boots it (CONFIG off)",
                  "note": "a ProDOS boot disk: the first *.SYSTEM file starts by itself" }
   },
+  "memory": {
+    "read": "cc65-map",
+    "areas": [
+      { "name": "RAM", "start": "0x2000", "end": "0xBF00",
+        "note": "a ProDOS SYS program from $2000 up to ProDOS's global page at $BF00 (Inside the Apple IIe p.37); the end includes cc65's C stack. Hi-res graphics need $2000-$3FFF (page 1) for the screen" }
+    ]
+  },
   "commands": {
     "check": "make check",
     "build": "make",
