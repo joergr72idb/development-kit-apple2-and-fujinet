@@ -43,8 +43,11 @@
     "run":   "make run PROGRAM={file}",
     "shot":  "make shot PROGRAM={file} SHOT_MS={ms} KEYS={keys}",
     "mcp":   "make mcp PROGRAM={file}",
-    "stop":  null
+    "stop":  null,
+    "disk":  "make disk PROGRAM={file} IMAGE={image}"
   },
+  "disk": { "format": "po", "extension": ".po", "boots": true,
+           "note": "ProDOS boot disk (cadius): ProDOS starts the program, NAME.SYSTEM, by itself; a .po program is copied" },
   "shot": {
     "outputs": ["build/shot.png", "build/shot.txt", "build/shot.wav", "build/shot.fujinet.log"],
     "shot_ms": { "variable": "SHOT_MS", "becomes": "FRAMES = ms x 60 / 1000" },

@@ -207,6 +207,15 @@ tune and the temperature in Celle, fetched live over the network - each made wit
 - Real hardware: [docs/base64a.md](docs/base64a.md) is a parts list and bring-up plan for a FujiNet
   on a Base 64A, an Apple II Plus clone (SmartPort via softSP + a Disk II controller). Not tested yet.
 
+## Disk images: `make disk`
+
+```sh
+make disk PROGRAM=/path/to/GAME.SYSTEM             # -> /path/to/GAME.po     # IMAGE=path: somewhere else
+```
+
+A ProDOS boot disk like `build/demo.po`: ProDOS, then the program as `NAME.SYSTEM` (loaded at $2000), which ProDOS starts by itself (cadius). A `.po` as `PROGRAM` is copied. Tested: `build/DEMO.SYSTEM` -> a boot disk -> `make shot` runs the demo. The image contains ProDOS: never commit or publish it.
+The Retro Workbench runs it after every good build when the project file says `"disk": true`.
+
 ## The kit for tools: `retrokit.json`
 
 `retrokit.json` describes this kit for scripts and tools that drive several kits the same way
