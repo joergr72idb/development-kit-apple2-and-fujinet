@@ -66,10 +66,11 @@ with `PRODOS` and the ProDOS boot blocks, the first `*.SYSTEM` file starts by it
 `clients/apple2-tcp/Makefile` in [Retro Game Battle](https://github.com/joergr72idb/retro-game-battle)). Call `network_init()` before other fujinet-lib
 network calls - on the Apple II it finds the network device on the SmartPort.
 
-## Windows (WSL2) - not tested yet
+## Windows (WSL2)
 
-The kit should run on Windows inside **WSL2** (a real Linux within Windows) with the Linux setup
-above. Not tested yet - reports are welcome (GitHub issues).
+On Windows the kit runs inside **WSL2** (a real Linux within Windows) with the Linux setup above.
+Tested in December 2026 (Windows 11 Insider): the setup ran through. Not tested yet: `make run` with
+the emulator's window and sound - reports are welcome (GitHub issues).
 
 1. In PowerShell as administrator: `wsl --install -d Ubuntu-26.04` (the kit is tested on Ubuntu
    26.04; older releases lack some packages), restart, create the Linux user.

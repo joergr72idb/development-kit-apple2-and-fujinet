@@ -25,9 +25,9 @@ PRODOS_URL=https://raw.githubusercontent.com/ProDOS-8/ProDOS8-Releases/HEAD/ProD
 
 mkdir -p "$SRC" "$OPT" "$LOG"
 
-# Windows: WSL2 (not tested yet) - only hints, nothing is changed
+# Windows: WSL2 (this setup ran through there, December 2026) - only hints, nothing is changed
 if grep -qi microsoft /proc/version 2>/dev/null; then
-    echo "==> WSL detected (Windows) - not tested yet, please report problems (see README, Windows)"
+    echo "==> WSL detected (Windows) - see README, Windows; please report problems"
     case "$K" in /mnt/*)
         echo "    The kit is on a Windows drive ($K): that is slow and breaks file permissions."
         echo "    Clone it into the Linux home (~/) instead. (WSL_MNT_OK=1 to try anyway)"
