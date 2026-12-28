@@ -245,6 +245,10 @@ The program is a ProDOS boot disk (`NAME.po`, written by this kit's `make disk` 
 git. The layer scrolls by hand (cc65's console goes back to the top line instead) and `rp_exit` waits
 for a key before ProDOS clears the screen.
 
+`make` also writes ld65's label file, `platforms/apple2/build/NAME.lbl`: every function and global
+variable of the program with its address, static ones too. The Retro Workbench's inspector reads it
+(code view, watch list); for an agent on `make mcp`: `load_labels` with that file.
+
 ## Disk images: `make disk`
 
 ```sh

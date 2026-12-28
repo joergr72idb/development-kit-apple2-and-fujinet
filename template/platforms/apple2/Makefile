@@ -34,7 +34,7 @@ all: $(PROG)
 
 $(SYS): $(CORE) platform.c $(HDRS)
 	mkdir -p build
-	$(CL65) -t apple2enh -O -C apple2enh-system.cfg -I . -I ../../core -m build/$(NAME).map -o $@ $(CORE) platform.c
+	$(CL65) -t apple2enh -O -C apple2enh-system.cfg -I . -I ../../core -g -m build/$(NAME).map -Ln build/$(NAME).lbl -o $@ $(CORE) platform.c
 
 $(PROG): $(SYS)
 	$(MAKE) -s -C $(DEV) disk PROGRAM=$(CURDIR)/$(SYS) IMAGE=$(CURDIR)/$(PROG)
