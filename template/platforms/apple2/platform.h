@@ -3,4 +3,5 @@
 #define RP_TITLE     "APPLE //E"
 #define RP_COLS      40
 #define RP_ROWS      24
+#define RP_HZ        60          /* vertical blanks, counted while asking (rp_clock) */
 #define RP_KEY_NAME  "RETURN"

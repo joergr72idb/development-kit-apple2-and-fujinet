@@ -2,11 +2,21 @@
  * retro_platform.h. */
 #include <apple2enh.h>
 #include <conio.h>
+#include <joystick.h>
 #include <string.h>
 #include "retro_platform.h"
 
+static unsigned char have_joystick;
+
 unsigned char rp_init(void)
 {
+    unsigned char j;
+
+    /* cc65's joystick driver; without a joystick both paddles read as far right and far down */
+    if (joy_install(a2e_stdjoy_joy) == JOY_ERR_OK) {
+        j = joy_read(JOY_1);
+        have_joystick = !(JOY_DOWN(j) && JOY_RIGHT(j));
+    }
     videomode(VIDEOMODE_40COL);
     clrscr();
     cursor(0);
@@ -92,4 +102,47 @@ unsigned char rp_key(void)
 unsigned char rp_wait_key(void)
 {
     return key_code(cgetc());           /* the Apple's joystick (paddles) does not type keys */
+}
+
+void rp_text(unsigned char row, unsigned char col, const char *s, unsigned char width)
+{
+    unsigned char x = wherex(), y = wherey();
+
+    if (row < RP_ROWS) {
+        gotoxy(col, row);
+        for (; width && col < RP_COLS; --width, ++col)
+            cputc(*s ? *s++ : ' ');     /* after the last cell cc65's cursor wraps, nothing scrolls */
+        gotoxy(x, y);
+    }
+}
+
+/* The Apple II has no timer: count the starts of the vertical blank ($C019 bit 7) whenever someone
+   asks. A program that is busy for longer than a frame misses some: the clock runs slow then. */
+unsigned int rp_clock(void)
+{
+    static unsigned int frames;
+    static unsigned char was = 0x80;
+    unsigned char now = *(volatile unsigned char *)0xC019 & 0x80;
+
+    if (!now && was)
+        ++frames;
+    was = now;
+    return frames;
+}
+
+unsigned char rp_stick(void)
+{
+    unsigned char j = have_joystick ? joy_read(JOY_1) : 0;
+
+    if (JOY_UP(j)) return RP_KEY_UP;
+    if (JOY_DOWN(j)) return RP_KEY_DOWN;
+    if (JOY_LEFT(j)) return RP_KEY_LEFT;
+    if (JOY_RIGHT(j)) return RP_KEY_RIGHT;
+    return 0;
+}
+
+/* button 0, on the //e also the Open Apple key: read directly, the paddles take milliseconds */
+unsigned char rp_fire(void)
+{
+    return (*(volatile unsigned char *)0xC061 & 0x80) != 0;
 }
