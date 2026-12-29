@@ -24,8 +24,14 @@ export CC65_HOME := $(DEV)/opt/cc65/share/cc65
 SHOT_MS ?= 12000
 KEYS    ?=
 
+# the network, when a C file in core/ includes rp_net.h
+include ../../core/rp_net.mk
+ifneq ($(NETWORK),)
+NETINC  := -DRP_NET -I $(DEV)/opt/fujinet-lib
+NETLIB  := $(wildcard $(DEV)/opt/fujinet-lib/fujinet-apple2-*.lib)
+endif
 CORE    := $(wildcard ../../core/*.c)
-HDRS    := $(wildcard ../../core/*.h) platform.h
+HDRS    := $(wildcard ../../core/*.h) platform.h build/network
 SYS     := build/$(shell printf %s '$(NAME)' | tr a-z A-Z | cut -c1-8).SYSTEM
 PROG    := $(NAME).po
 
@@ -34,7 +40,7 @@ all: $(PROG)
 
 $(SYS): $(CORE) platform.c $(HDRS)
 	mkdir -p build
-	$(CL65) -t apple2enh -O -C apple2enh-system.cfg -I . -I ../../core -g -m build/$(NAME).map -Ln build/$(NAME).lbl -o $@ $(CORE) platform.c
+	$(CL65) -t apple2enh -O -C apple2enh-system.cfg -I . -I ../../core $(NETINC) -g -m build/$(NAME).map -Ln build/$(NAME).lbl -o $@ $(CORE) platform.c $(NETLIB)
 
 $(PROG): $(SYS)
 	$(MAKE) -s -C $(DEV) disk PROGRAM=$(CURDIR)/$(SYS) IMAGE=$(CURDIR)/$(PROG)
