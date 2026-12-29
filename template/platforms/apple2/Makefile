@@ -40,7 +40,9 @@ all: $(PROG)
 
 $(SYS): $(CORE) platform.c $(HDRS)
 	mkdir -p build
-	$(CL65) -t apple2enh -O -C apple2enh-system.cfg -I . -I ../../core $(NETINC) -g -m build/$(NAME).map -Ln build/$(NAME).lbl -o $@ $(CORE) platform.c $(NETLIB)
+	$(CL65) -t apple2enh -O -C apple2enh-system.cfg -I . -I ../../core $(NETINC) -g -m build/$(NAME).map -Ln build/$(NAME).lbl -Wl --dbgfile,build/$(NAME).dbg -o $@ $(CORE) platform.c $(NETLIB)
+	# which C line is where, for the Retro Workbench's inspector; the program is the same without it
+	@python3 -I $(DEV)/tools/clines.py cc65 build/$(NAME).lines build/$(NAME).dbg || true
 
 $(PROG): $(SYS)
 	$(MAKE) -s -C $(DEV) disk PROGRAM=$(CURDIR)/$(SYS) IMAGE=$(CURDIR)/$(PROG)
