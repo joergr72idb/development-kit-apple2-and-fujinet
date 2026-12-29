@@ -144,7 +144,7 @@ it). `make mcp` has to be running before the agent uses the tools; like `make sh
 |---|---|
 | `screen_text`, `screenshot`, `type_text`, `press_key`, `joystick`, `button`, `run_frames`, `reset`, `quit` | the Apple II as a user sees it; the text screen in 40 or 80 columns (from the 80COL switch, inverse lower case and MouseText with ALTCHAR); keys as in `make shot`; 60 frames = 1 s |
 | `registers`, `set_register`, `read_memory`, `write_memory`, `disassemble` | addresses and expressions as the debugger console reads them: `$C000`, labels (`_main`), `[addr]`/`{addr}`, bank prefixes (`aux:$0400`, `lc1:`, `rom:`); reads never trigger soft switches |
-| `breakpoint`, `wait_for_stop`, `continue`, `pause`, `step`, `trace` | execute, read and write breakpoints (soft switches too: `$C030` = the speaker), with conditions (`a == $8D`, `value == 0`); `step` into / over / out; the instruction trace with cycles and scanline |
+| `breakpoint`, `wait_for_stop`, `continue`, `pause`, `step`, `trace` | execute, read and write breakpoints (soft switches too: `$C030` = the speaker), with conditions (`a == $8D`, `value == 0`); `watch`: `write:ADDR` or `read:ADDR` as in the other kits; `step` into / over / out; the instruction trace with cycles and scanline |
 | `machine` | the soft switches, slots and memory map; the video mode; the FujiNet link (SmartPort requests, replies, timeouts, its devices); FujiNet's log |
 | `start_program`, `load_labels`, `monitor` | power on with a disk and stop at `_main`; cc65's `-Ln` labels; any other command of the debugger console (`find`, `watch`, `print`, `save`, `scanline`, ...) |
 

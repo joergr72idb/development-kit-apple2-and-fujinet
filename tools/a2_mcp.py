@@ -248,7 +248,12 @@ class Session:
     def t_disassemble(self, addr=None, count=16):
         return self.dbg(f"disasm {addr if addr is not None else 'pc'} {int(count)}")
 
-    def t_breakpoint(self, action="list", addr=None, kind="exec", condition=None):
+    def t_breakpoint(self, action="list", addr=None, kind="exec", condition=None, watch=None):
+        if watch is not None:       # "write:ADDR", the form of the kits' other servers
+            m = re.match(r"\s*(read|write)\s*:\s*(.+?)\s*$", str(watch), re.I)
+            if not m:
+                raise Error("watch: read:ADDR or write:ADDR")
+            kind, addr = m[1].lower(), m[2]
         if action == "add":
             if addr is None:
                 raise Error("add: addr (or a range lo-hi for read/write)")
@@ -369,7 +374,8 @@ TOOLS = [
                    "console's syntax, e.g. 'a == $8D' or for read/write 'value == 0'), del (addr or number), "
                    "clear, list. Read/write breakpoints also catch soft switches ($C030 = the speaker).",
      {"action": {"type": "string", "enum": ["add", "del", "clear", "list"]}, "addr": ADDR,
-      "kind": {"type": "string", "enum": ["exec", "read", "write"]}, "condition": {"type": "string"}}),
+      "kind": {"type": "string", "enum": ["exec", "read", "write"]}, "condition": {"type": "string"},
+      "watch": {"type": "string", "description": "read:ADDR or write:ADDR, the same as addr with kind"}}),
     ("trace", "The instruction trace: on, off, clear, or show the last count instructions (cycle, line, "
               "registers).", {"action": {"type": "string", "enum": ["on", "off", "clear", "show"]},
                              "count": {"type": "integer"}}),
