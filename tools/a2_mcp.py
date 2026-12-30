@@ -20,6 +20,9 @@ import socket
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import a2_chips  # noqa: E402  (what the soft switches mean)
+
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(KIT, "build", "mcp")
 SOCK = os.path.join(DIR, "a2.sock")
@@ -104,6 +107,9 @@ class Session:
         st = st or self.status_d()
         r = {"state": st["state"], "reason": st["reason"], "pc": f"${int(st['pc'], 16):04X}",
              "frame": int(st["frame"])}
+        m = re.match(r"(read|write)\s+\$([0-9A-Fa-f]{4})", st["reason"])
+        if m and a2_chips.hit(m[1], int(m[2], 16)):
+            r["watch"] = f"{a2_chips.hit(m[1], int(m[2], 16))} (${m[2].upper()} is {'read' if m[1] == 'read' else 'written'})"
         if st.get("keys") == "1":
             r["keys"] = "still being typed"
         if st["state"] == "stopped":
@@ -254,6 +260,9 @@ class Session:
             if not m:
                 raise Error("watch: read:ADDR or write:ADDR")
             kind, addr = m[1].lower(), m[2]
+            first = re.match(r"\$([0-9A-Fa-f]{4})\b", addr)
+            if action == "add" and kind == "write" and first and a2_chips.reads_too(int(first[1], 16)):
+                self.dbg(f"bpr {addr}" + (f" {condition}" if condition else ""))     # a read switches it too
         if action == "add":
             if addr is None:
                 raise Error("add: addr (or a range lo-hi for read/write)")
@@ -284,6 +293,10 @@ class Session:
         if what == "log":
             return "\n".join(self.q("fujinet")[-120:])
         return self.dbg(what)
+
+    def t_chips(self):
+        state = self.status_d()["state"]
+        return json.dumps({"state": state, "chips": a2_chips.chips(self.dbg("io"), self.dbg("video"))})
 
     def t_load_labels(self, path=None):
         p = path or self.session().get("labels")
@@ -375,13 +388,15 @@ TOOLS = [
                    "clear, list. Read/write breakpoints also catch soft switches ($C030 = the speaker).",
      {"action": {"type": "string", "enum": ["add", "del", "clear", "list"]}, "addr": ADDR,
       "kind": {"type": "string", "enum": ["exec", "read", "write"]}, "condition": {"type": "string"},
-      "watch": {"type": "string", "description": "read:ADDR or write:ADDR, the same as addr with kind"}}),
+      "watch": {"type": "string", "description": "read:ADDR or write:ADDR, the same as addr with kind; write: at a soft "
+                                                      "switch that reading switches too ($C030, $C050-$C05F, $C080-$C08F) stops at both"}}),
     ("trace", "The instruction trace: on, off, clear, or show the last count instructions (cycle, line, "
               "registers).", {"action": {"type": "string", "enum": ["on", "off", "clear", "show"]},
                              "count": {"type": "integer"}}),
     ("machine", "io: soft switches, slots and memory map; video: mode and switches; fujinet: the SmartPort "
                 "link (requests, replies, timeouts); bank: the memory banks; log: FujiNet's console log.",
      {"what": {"type": "string", "enum": ["io", "video", "fujinet", "bank", "log"]}}),
+    ("chips", "The soft switches with their meaning (JSON): picture, memory banks, ROMs, speaker. Nothing in $C000-$CFFF is touched.", {}),
     ("load_labels", "Load cc65's label file (cl65 -Ln NAME.lbl); default: the one make mcp found next to the disk.",
      {"path": {"type": "string"}}),
     ("start_program", "Power off and on with a disk (default make mcp's DISK; a path is copied onto the SD "
