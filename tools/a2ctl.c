@@ -22,6 +22,7 @@
  *   boot [DISK_NAME]       power the machine off and on again with DISK_NAME (on the SD card) in
  *                          drive 1, CONFIG off (no name: CONFIG); stopped at the first instruction
  *   reset [cold]           Ctrl-Reset (cold: power cycle)
+ *   save PATH | load PATH  the whole machine to a file (AppleWin's save state) and back; only while stopped
  *   fujinet                FujiNet's console log
  *   quit                   end a2ctl
  * When the client disconnects, the breakpoints are deleted and a stopped machine runs on.
@@ -49,12 +50,23 @@
 #include "apple2session.h"
 #include "apple2debug.h"
 
+int a2state(int save, const char *path);        /* a2state.cpp */
+int fngo_sp_device_count(void);                 /* the core: devices FujiNet has announced */
+
 static apple2session *S;
 static apple2debug *D;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;   /* the session: one user at a time */
 static const char *data_dir_path, *fnini;
 static apple2session_start_opts opts;
 static volatile int quit_req;
+
+/* the emulation thread says "stopped" before it has finished the picture; this comes after it */
+static volatile uint64_t parked;
+static void on_stop(void *ud, int kind, uint16_t pc)
+{
+    (void)ud; (void)kind; (void)pc;
+    parked = apple2debug_stop_serial(D);
+}
 
 static void die(const char *msg, const char *arg)
 {
@@ -355,6 +367,7 @@ static int boot(const char *disk)
     if (apple2session_start(S, &opts) != 0)
         return -1;
     D = apple2session_debugger(S);
+    apple2debug_set_stop_callback(D, on_stop, NULL);
     apple2debug_attach(D);
     for (int i = 0; i < 200 && !apple2debug_is_stopped(D); i++)
         msleep(5);
@@ -475,6 +488,20 @@ static void command(char *c)
         int was = apple2debug_is_stopped(D);
         if (was) apple2debug_resume(D);
         apple2session_reset(S, !strcmp(arg, "cold"));
+        say("ok\n");
+    } else if (!strcmp(c, "save") || !strcmp(c, "load")) {
+        if (!apple2debug_is_stopped(D)) { say("err running - stop first\n"); return; }
+        for (int i = 0; i < 400 && parked != apple2debug_stop_serial(D); i++) msleep(5);
+        if (parked != apple2debug_stop_serial(D)) { say("err the machine does not stand still\n"); return; }
+        int had = fngo_sp_device_count();
+        if (a2state(c[0] == 's', arg)) { say("err %s failed\n", c); return; }
+        /* load puts the cards in anew, FujiNet's too: it calls again within a second or two and announces its
+         * devices one by one. The machine waits for all of them, a program may be in the middle of loading */
+        if (c[0] == 'l' && had > 0) {
+            for (int i = 0; i < 1000 && fngo_sp_device_count() < had; i++) msleep(10);
+            if (fngo_sp_device_count() < had) { say("err restored, but FujiNet did not come back\n"); return; }
+            msleep(50);
+        }
         say("ok\n");
     } else if (!strcmp(c, "fujinet")) {
         static char log[1 << 16];

@@ -135,9 +135,10 @@ build/a2shot: tools/a2shot.c $(FNGO_B)/core/libapple2session.a
 
 # make mcp: tools/a2ctl.c (the session with FujiNet Go's debugger on a Unix socket) for tools/a2_mcp.py
 SDL3_CFLAGS ?= $(shell pkg-config --cflags sdl3 2>/dev/null)
-build/a2ctl: tools/a2ctl.c $(FNGO_B)/core/libapple2session.a
+build/a2ctl: tools/a2ctl.c tools/a2state.cpp $(FNGO_B)/core/libapple2session.a
 	$(CXX) -O2 -x c -std=gnu11 -Wall -I $(FNGO_SRC)/core/include $(SDL3_CFLAGS) -c $< -o build/a2ctl.o
-	$(CXX) -o $@ build/a2ctl.o $(FNGO_LIBS) -lz $(SDL3_LIBS) -lpthread -ldl
+	$(CXX) -O2 -std=c++17 -Wall -c tools/a2state.cpp -o build/a2state.o
+	$(CXX) -o $@ build/a2ctl.o build/a2state.o $(FNGO_LIBS) -lz $(SDL3_LIBS) -lpthread -ldl
 
 # make mcp [DISK=image] [LABELS=file.lbl] [MCP_HIDDEN=1]: the machine boots DISK (default the demo) from
 # the SD card in build/mcp-data, with its own settings in build/mcp-config; socket build/mcp/a2.sock
